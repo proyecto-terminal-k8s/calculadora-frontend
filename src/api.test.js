@@ -59,6 +59,25 @@ describe('calculate', () => {
       'No se puede dividir entre cero.',
     );
   });
+
+  it('shows a friendly message when the backend connection is unavailable', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+
+    await expect(calculate('2', '3', '+')).rejects.toThrow(
+      'No hay conexión con el backend. Verifica que esté activo e inténtalo de nuevo.',
+    );
+  });
+
+  it.each([502, 503, 504])(
+    'shows a friendly message when the backend proxy returns %i',
+    async (status) => {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('<html>upstream error</html>', { status })));
+
+      await expect(calculate('2', '3', '+')).rejects.toThrow(
+        'No hay conexión con el backend. Verifica que esté activo e inténtalo de nuevo.',
+      );
+    },
+  );
 });
 
 describe('checkApiHealth', () => {

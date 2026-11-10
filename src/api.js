@@ -5,6 +5,9 @@ const operations = {
   '/': 'dividir',
 };
 
+const backendUnavailableMessage =
+  'No hay conexión con el backend. Verifica que esté activo e inténtalo de nuevo.';
+
 function resultFromResponse(text) {
   if (!text.trim()) {
     throw new Error('La API respondió sin incluir un resultado.');
@@ -56,7 +59,18 @@ export async function calculate(first, second, operator) {
     numero1: first,
     numero2: second,
   });
-  const response = await fetch(`/api/v1/calculadora/${operation}?${params}`);
+  let response;
+  try {
+    response = await fetch(`/api/v1/calculadora/${operation}?${params}`);
+  } catch (error) {
+    if (error instanceof TypeError) {
+      throw new Error(backendUnavailableMessage);
+    }
+    throw error;
+  }
+  if ([502, 503, 504].includes(response.status)) {
+    throw new Error(backendUnavailableMessage);
+  }
   if (!response.ok) throw new Error(await readError(response));
   return resultFromResponse(await response.text());
 }

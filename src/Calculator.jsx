@@ -239,7 +239,10 @@ export default function Calculator() {
                 {firstOperand !== null && operator ? `${formatNumber(firstOperand)} ${symbols[operator]}` : '\u00a0'}
               </div>
               <output className="display-value">{formatNumber(current)}</output>
-              <div className={`display-status${error ? ' error-text' : ''}`}>
+              <div
+                className={`display-status${error ? ' error-text' : ''}`}
+                role={error ? 'alert' : 'status'}
+              >
                 <AppIcon>{error ? 'error' : 'memory'}</AppIcon>
                 <span>{error || (busy ? 'Calculando…' : status)}</span>
               </div>
